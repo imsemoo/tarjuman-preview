@@ -143,7 +143,12 @@ $$('[data-play]').forEach(button => button.onclick = () => {
     if (player.playing && button.dataset.play === player.language) return showPlayer();
   }
   if (player.playing && (main || button.dataset.play === player.language)) stop(false);
-  else play(main ? player.language : button.dataset.play);
+  else if (main && player.audio) play(player.language);
+  else {
+    // The first press plays the button's own language, so Arabic visitors hear a translation.
+    if (main && translation !== 'fr') selectTranslation(button.dataset.play);
+    play(button.dataset.play);
+  }
 });
 showPlayer();
 const motionButton = $('#motion');
