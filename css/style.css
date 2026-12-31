@@ -55,7 +55,7 @@ svg{direction:ltr;width:22px;height:22px;flex:none;fill:none;stroke:currentColor
 .site-header{position:sticky;top:0;z-index:20;background:var(--canvas)}
 .site-header .wrap{display:flex;align-items:center;gap:20px;height:80px}
 .logo{display:grid;align-items:center;min-height:44px}
-.logo img{height:46px;width:auto}
+.logo img{height:40px;width:auto}
 #menu{display:flex;gap:4px;margin-inline:auto}
 #menu a{display:grid;place-items:center;min-height:44px;padding-inline:14px;border-radius:12px;font-size:16px;font-weight:600;text-decoration:none;white-space:nowrap}
 .header-tools{display:flex;align-items:center;gap:6px}
@@ -408,7 +408,7 @@ details p{padding-inline-end:44px;padding-bottom:24px;color:var(--secondary);max
   .wrap{width:calc(100% - 40px)}
   .site-header .wrap{height:68px;gap:8px}
   #menu{top:68px;inset-inline:0;padding-inline:20px}
-  .logo img{height:38px}
+  .logo img{height:34px}
   .header-tools{gap:0}
   .header-tools .button{display:none}
   .steps{margin-inline:-6px}
@@ -428,7 +428,7 @@ details p{padding-inline-end:44px;padding-bottom:24px;color:var(--secondary);max
   .site-footer nav{margin:0}
 }
 @media(max-width:360px){
-  .logo img{height:31px}
+  .logo img{height:28px}
   .header-tools .tool{padding-inline:5px}
   .total .button{padding-inline:12px}
   .total .text-button{font-size:16px}
