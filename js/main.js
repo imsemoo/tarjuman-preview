@@ -369,7 +369,9 @@ for (const question of $$('.questions details')) {
 
 /* Price. These are the public rates and the public order form fields. */
 const FIRST = 55, EXTRA = 15;
-const money = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 });
+const formatAmount = n => n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 });
+const amount = $('#amount');
+const error = $('#quote-error');
 const hours = $('#hours');
 $('#languages').innerHTML = Object.entries(LANGUAGES).map(([code, name], i) => `<label ${i > 5 ? 'class="extra" hidden' : ''}><input type="checkbox" name="languages[]" value="${code}" ${i === 1 || i === 2 ? 'checked' : ''}><span>${icon('check')}${name}</span></label>`).join('');
 const more = $('#moreLanguages');
@@ -398,20 +400,28 @@ function showPrice() {
   const time = Number(hours.value), valid = time >= 1 && time <= 1000 && Number.isInteger(time * 2);
   hours.setAttribute('aria-invalid', !valid);
   const rate = FIRST + EXTRA * (count - 1);
-  const price = valid && count ? money(rate * time) : '';
+  const price = valid && count ? formatAmount(rate * time) : '';
   $('#order').disabled = !count || !valid;
-  const oldSum = $('#sum').textContent;
+  const previousPrice = amount.textContent;
   const noLanguage = isArabic ? 'اختر لغة واحدة على الأقل لحساب التكلفة' : 'Choose at least one language to see your price.';
   const invalidTime = isArabic ? 'أدخل مدة من ساعة إلى 1000 ساعة ويمكنك إضافة نصف ساعة' : 'Enter between 1 and 1,000 hours, in half-hour steps.';
-  const hourly = isArabic ? `${countArabic(rate, 'دولارات', 'دولارا', 'دولار')} للساعة` : `${money(rate)} per hour`;
-  $('#sum').innerHTML = !price ? `<span>${!count ? noLanguage : invalidTime}</span>`
-    : `<span>${quoteDescription(count, time)}</span><b style="--digits:${price.length}">${price}</b><span>${hourly}</span>`;
+  error.hidden = Boolean(price);
+  error.textContent = price ? '' : !count ? noLanguage : invalidTime;
+  if (!valid && count) hours.setAttribute('aria-describedby', 'quote-error');
+  else hours.removeAttribute('aria-describedby');
+  $('.quote-label').hidden = $('.quote-amount').hidden = $('.quote-details').hidden = !price;
+  amount.textContent = price;
+  if (price) {
+    $('.quote-amount').style.setProperty('--digits', price.length + 1);
+    $('#selection').textContent = quoteDescription(count, time);
+    $('#hourly').textContent = isArabic ? `${countArabic(rate, 'دولارات', 'دولارا', 'دولار')} للساعة` : `$${formatAmount(rate)} per hour`;
+  }
   const elapsed = valid ? time % 12 || 12 : 0;
   $('.time-arc').style.strokeDasharray = `${elapsed} 12`;
   $('.time-hand').style.transform = `rotate(${elapsed * 30}deg)`;
-  $('.hour-dial').toggleAttribute('hidden', !price || price.length > 4);
-  if (!calm.matches && oldSum && oldSum !== $('#sum').textContent) {
-    $('#sum b')?.animate([{ opacity: .55, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 230 });
+  $('.hour-dial').toggleAttribute('hidden', !price || price.length > 3);
+  if (!calm.matches && previousPrice && price && previousPrice !== price) {
+    $('.quote-amount').animate([{ opacity: .72, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], { duration: 230 });
   }
   $('[data-step="-1"]').disabled = time <= 1;
   $('[data-step="1"]').disabled = time >= 1000;

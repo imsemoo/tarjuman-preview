@@ -8,14 +8,16 @@ const heroRibbons = (() => {
   const speaker = document.querySelector('.speaker');
   /* Keep the approved speaker previews addressable without rotating the main portrait. */
   const preview = new URLSearchParams(location.search);
-  const portrait = preview.get('speaker') ?? (preview.get('art') === '3d' ? 'keynote' : 'panelist');
-  const micTips = { panelist: [.435, .455], lecturer: [.46, .457], keynote: [.35, .434] };
-  const alternate = portrait === 'lecturer' || portrait === 'keynote';
-  const micTip = alternate ? micTips[portrait] : micTips.panelist;
-  if (alternate) {
+  const portrait = preview.get('speaker') ?? (preview.get('art') === '3d' ? 'keynote' : 'hoopoe');
+  const micTips = { hoopoe: [.12, .56], panelist: [.435, .455], lecturer: [.46, .457], keynote: [.35, .434] };
+  if (Object.hasOwn(micTips, portrait) && portrait !== speaker.dataset.portrait) {
     speaker.dataset.portrait = portrait;
+    speaker.width = 1189;
+    speaker.height = 1323;
+    speaker.alt = rtl ? 'متحدث في مؤتمر' : 'Conference speaker';
     speaker.src = `img/speaker-${portrait}.webp`;
   }
+  const micTip = micTips[speaker.dataset.portrait];
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const STEPS = 260;
 
@@ -201,15 +203,16 @@ const heroRibbons = (() => {
     copy.setStart(document.querySelector('.hero h1'), 0);
     const intro = document.querySelector('.hero .intro');
     copy.setEnd(intro, intro.childNodes.length);
-    const W = box.width, H = box.height, stacked = W < 900;
+    // Use the same breakpoint as the hero grid, regardless of the scrollbar width.
+    const W = box.width, H = box.height, stacked = matchMedia('(max-width: 899px)').matches;
     const end = rect => rtl ? box.right - rect.left : rect.right - box.left;
     const manX = rtl ? box.right - man.right : man.left - box.left;
     const mic = { x: manX + man.width * micTip[0], y: man.top - box.top + man.height * micTip[1] };
     // Fit the four lanes, their folds and the playing track below the buttons.
     const actionsBottom = action.bottom - box.top;
-    const width = stacked ? Math.max(24, W * .066) : Math.min(58, W * .036, (H - actionsBottom) / 6.5);
+    const width = stacked ? Math.min(34, Math.max(20, W * .058)) : Math.min(58, W * .036, (H - actionsBottom) / 6.5);
     const top = stacked ? mic.y + width * .45 : Math.max(actionsBottom + width * 1.55, H * .65);
-    const bottom = stacked ? Math.min(mic.y + man.height * .25, panel.top - box.top - width) : H - width * 1.15;
+    const bottom = stacked ? Math.min(mic.y + man.height * .31, panel.top - box.top - width) : H - width * 1.15;
     scene = {
       W, H, stacked, mic, width, top, bottom,
       clear: stacked ? width : end(copy.getBoundingClientRect()) + width,
@@ -226,7 +229,7 @@ const heroRibbons = (() => {
     if (ribbon.route === 'over') {
       // Up from the microphone, behind the head, out of the picture, then back across the chest.
       const x = part => man.x + man.w * part, y = part => man.y + man.h * part;
-      const left = Math.max(clear, x(.1));
+      const left = Math.max(clear, x(stacked ? -.11 : -.045));
       const high = stacked ? y(.035) : Math.max(y(.035), 84 + scene.width);
       return [
         [m.x, m.y, -1, .3, 0],
@@ -245,12 +248,23 @@ const heroRibbons = (() => {
       ];
     }
     const spread = n / (FAN - 1), y = top + (bottom - top) * spread;
+    if (stacked) {
+      // Short folds let the translated side show beside the beak on narrow screens.
+      return [
+        [m.x, m.y, -1, .28, 0],
+        [m.x * .87, m.y + (y - m.y) * .27, -1, .53, .09],
+        [m.x * .7, m.y + (y - m.y) * .72, -1, .85, .58],
+        [m.x * .43, y, -1, 1, 1],
+        [0, y + (spread - .6) * scene.width, -1, 1, 1],
+        [-90, y + 8, -1, 1, 1.03],
+      ];
+    }
     const reach = m.x;
     return [
       [m.x, m.y, -1, .3, 0],
       [m.x - reach * .1, m.y + (y - m.y) * (.06 + spread * .14), -1, .85, .05],
       [Math.max(scene.actionEdge, m.x - reach * .26), m.y + (y - m.y) * (.4 + spread * .22), -1, 1, .02],
-      [m.x - reach * .47, y - (stacked ? 8 : H * .045) * (1 - spread) + H * .012, -1, 1, .5 + (ribbon.turn < .5 ? .3 : -.3)],
+      [m.x - reach * .47, y - H * .045 * (1 - spread) + H * .012, -1, 1, .5 + (ribbon.turn < .5 ? .3 : -.3)],
       [m.x - reach * .74, y + H * .022 * (spread - .3), -1, 1, 1],
       [-90, y - H * .035 + spread * H * .02, -1, 1, 1.03],
     ];
